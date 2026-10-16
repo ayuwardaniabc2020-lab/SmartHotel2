@@ -1,6 +1,7 @@
 package smarthotel2;
 
-public class KamarStandar2 extends Kamar2 {
+public class KamarStandar2 extends Kamar2 implements DapatDipesan {
+
     private String fasilitasDasar;
 
     public KamarStandar2(String kodeKamar, double hargaPerMalam, int kapasitas, String fasilitasDasar) {
@@ -10,10 +11,6 @@ public class KamarStandar2 extends Kamar2 {
 
     public String getFasilitasDasar() {
         return this.fasilitasDasar;
-    }
-
-    public void setFasilitasDasar(String fasilitasDasar) {
-        this.fasilitasDasar = fasilitasDasar;
     }
 
     @Override
@@ -27,9 +24,22 @@ public class KamarStandar2 extends Kamar2 {
     @Override
     public double hitungTotal(int jumlahMalam) {
         double total = super.hitungTotal(jumlahMalam);
-        if (jumlahMalam >= 3) {
-            total *= 0.95;
-        }
+        if (jumlahMalam >= 3) total *= 0.95;
         return total;
+    }
+
+    @Override
+    public void infoFasilitasKhusus() {
+        System.out.println("→ Fasilitas Standard: " + this.fasilitasDasar);
+    }
+
+    @Override
+    public void lakukanReservasi(String namaTamu) {
+        if (getStatus().equalsIgnoreCase("Tersedia")) {
+            setStatus("Terisi");
+            System.out.println("Reservasi berhasil! Tamu: " + namaTamu + " | Kamar: " + getKodeKamar());
+        } else {
+            System.out.println("Maaf, kamar " + getKodeKamar() + " sudah terisi.");
+        }
     }
 }

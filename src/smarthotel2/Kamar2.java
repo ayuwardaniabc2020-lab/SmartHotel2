@@ -1,6 +1,6 @@
 package smarthotel2;
 
-public class Kamar2 {
+public abstract class Kamar2 {
     private String kodeKamar;
     private String tipe;
     private double hargaPerMalam;
@@ -18,26 +18,14 @@ public class Kamar2 {
         totalKamarDibuat++;
     }
 
-    public String getKodeKamar() {
-        return this.kodeKamar;
-    }
+    // Getter
+    public String getKodeKamar() { return this.kodeKamar; }
+    public String getTipe() { return this.tipe; }
+    public double getHargaPerMalam() { return this.hargaPerMalam; }
+    public String getStatus() { return this.status; }
+    public int getKapasitas() { return this.kapasitas; }
 
-    public String getTipe() {
-        return this.tipe;
-    }
-
-    public double getHargaPerMalam() {
-        return this.hargaPerMalam;
-    }
-
-    public String getStatus() {
-        return this.status;
-    }
-
-    public int getKapasitas() {
-        return this.kapasitas;
-    }
-
+    // Setter + validasi
     public void setKodeKamar(String kodeKamar) {
         if (kodeKamar != null && !kodeKamar.trim().isEmpty()) {
             this.kodeKamar = kodeKamar;
@@ -75,4 +63,7 @@ public class Kamar2 {
     public double hitungTotal(int jumlahMalam) {
         return this.hargaPerMalam * jumlahMalam;
     }
+
+    // Abstract Method (Modul 7)
+    public abstract void infoFasilitasKhusus();
 }
