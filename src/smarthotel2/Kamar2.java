@@ -9,7 +9,16 @@ public abstract class Kamar2 {
 
     public static int totalKamarDibuat = 0;
 
-    public Kamar2(String kodeKamar, String tipe, double hargaPerMalam, int kapasitas) {
+    public Kamar2(String kodeKamar, String tipe, double hargaPerMalam, int kapasitas) throws Exception {
+        if (kodeKamar == null || kodeKamar.trim().isEmpty()) {
+            throw new Exception("Kode kamar tidak boleh kosong!");
+        }
+        if (hargaPerMalam <= 0) {
+            throw new Exception("Harga per malam harus lebih dari 0!");
+        }
+        if (kapasitas <= 0) {
+            throw new Exception("Kapasitas harus lebih dari 0!");
+        }
         this.kodeKamar = kodeKamar;
         this.tipe = tipe;
         this.hargaPerMalam = hargaPerMalam;
@@ -25,7 +34,7 @@ public abstract class Kamar2 {
     public String getStatus() { return this.status; }
     public int getKapasitas() { return this.kapasitas; }
 
-    // Setter + validasi
+    // Setter
     public void setKodeKamar(String kodeKamar) {
         if (kodeKamar != null && !kodeKamar.trim().isEmpty()) {
             this.kodeKamar = kodeKamar;
@@ -35,8 +44,6 @@ public abstract class Kamar2 {
     public void setHargaPerMalam(double hargaPerMalam) {
         if (hargaPerMalam > 0) {
             this.hargaPerMalam = hargaPerMalam;
-        } else {
-            System.out.println("Harga harus lebih dari 0!");
         }
     }
 
@@ -64,6 +71,5 @@ public abstract class Kamar2 {
         return this.hargaPerMalam * jumlahMalam;
     }
 
-    // Abstract Method (Modul 7)
     public abstract void infoFasilitasKhusus();
 }

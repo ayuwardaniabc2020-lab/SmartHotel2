@@ -1,22 +1,34 @@
 package smarthotel2;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.InputMismatchException;
 import java.util.Scanner;
 
 public class SmartHotel2 {
 
-    static Kamar2[] daftarKamar = new Kamar2[20];
-    static int jumlahKamar = 0;
+    static ArrayList<Kamar2> daftarKamar = new ArrayList<>();
+    static HashMap<String, String> dataTamu = new HashMap<>();
 
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         boolean isRunning = true;
 
-        // Data awal
-        daftarKamar[jumlahKamar++] = new KamarStandar2("STD-101", 350000, 2, "AC, TV, WiFi");
-        daftarKamar[jumlahKamar++] = new KamarStandar2("STD-102", 375000, 2, "AC, TV, WiFi, Meja Kerja");
-        daftarKamar[jumlahKamar++] = new KamarDelux2("DLX-201", 650000, 3, "AC, TV 55\", Mini Bar, Bathtub", true);
-        daftarKamar[jumlahKamar++] = new KamarDelux2("DLX-202", 700000, 3, "AC, Smart TV, Mini Bar, Jacuzzi", true);
-        daftarKamar[jumlahKamar++] = new Suite("STE-301", 1500000, 4, "Living Room, Jacuzzi, Private Balcony", true, 85);
+        // Data awal ArrayList (5 kamar)
+        try {
+            daftarKamar.add(new KamarStandar2("STD-101", 350000, 2, "AC, TV, WiFi"));
+            daftarKamar.add(new KamarStandar2("STD-102", 375000, 2, "AC, TV, WiFi, Meja Kerja"));
+            daftarKamar.add(new KamarDelux2("DLX-201", 650000, 3, "AC, TV 55\", Mini Bar, Bathtub", true));
+            daftarKamar.add(new KamarDelux2("DLX-202", 700000, 3, "AC, Smart TV, Mini Bar, Jacuzzi", true));
+            daftarKamar.add(new Suite("STE-301", 1500000, 4, "Living Room, Jacuzzi, Private Balcony", true, 85));
+        } catch (Exception e) {
+            System.out.println("Gagal membuat data awal: " + e.getMessage());
+        }
+
+        // Data awal HashMap (3 tamu)
+        dataTamu.put("T001", "Budi Santoso");
+        dataTamu.put("T002", "Siti Aminah");
+        dataTamu.put("T003", "Andi Wijaya");
 
         System.out.println("==========================================");
         System.out.println("     SELAMAT DATANG DI SMART HOTEL");
@@ -26,33 +38,101 @@ public class SmartHotel2 {
             System.out.println("\n========== MENU UTAMA ==========");
             System.out.println("1. Tambah Kamar Baru");
             System.out.println("2. Tampilkan Semua Kamar");
-            System.out.println("3. Cari Kamar / Hitung Total Biaya");
-            System.out.println("4. Simulasi Proses (Dynamic Binding)");
-            System.out.println("5. Reservasi & Rating (Interface)");
-            System.out.println("6. Keluar");
+            System.out.println("3. Cari Kamar (Custom Exception)");
+            System.out.println("4. Kelola Data Tamu (HashMap)");
+            System.out.println("5. Simulasi Proses (Dynamic Binding)");
+            System.out.println("6. Reservasi & Rating (Interface)");
+            System.out.println("7. Keluar");
             System.out.print("Pilih menu: ");
 
-            int pilihan = scanner.nextInt();
-            scanner.nextLine();
+            try {
+                int pilihan = scanner.nextInt();
+                scanner.nextLine();
 
-            switch (pilihan) {
-                case 1 -> tambahKamar(scanner);
-                case 2 -> tampilkanSemuaKamar();
-                case 3 -> menuPencarian(scanner);
-                case 4 -> simulasiProses(scanner);
-                case 5 -> menuInterface(scanner);
-                case 6 -> {
-                    isRunning = false;
-                    System.out.println("\nTerima kasih telah menggunakan Smart Hotel!");
-                    System.out.println("Total kamar yang pernah dibuat: " + Kamar2.totalKamarDibuat);
+                switch (pilihan) {
+                    case 1 -> tambahKamar(scanner);
+                    case 2 -> tampilkanSemuaKamar();
+                    case 3 -> {
+                        System.out.print("Masukkan Kode Kamar: ");
+                        String kode = scanner.nextLine();
+                        try {
+                            cariKamar(kode);
+                        } catch (KamarTidakDitemukanException e) {
+                            System.out.println("Peringatan: " + e.getMessage());
+                        } finally {
+                            System.out.println("→ Sesi pencarian selesai dieksekusi.");
+                        }
+                    }
+                    case 4 -> kelolaTamu(scanner);
+                    case 5 -> simulasiProses(scanner);
+                    case 6 -> menuInterface(scanner);
+                    case 7 -> {
+                        isRunning = false;
+                        System.out.println("\nTerima kasih telah menggunakan Smart Hotel!");
+                        System.out.println("Total kamar yang pernah dibuat: " + Kamar2.totalKamarDibuat);
+                    }
+                    default -> System.out.println("Pilihan tidak valid!");
                 }
-                default -> System.out.println("Pilihan tidak valid!");
+
+            } catch (InputMismatchException e) {
+                System.out.println("[FATAL ERROR] Input tidak valid! Anda harus memasukkan angka.");
+                scanner.nextLine(); // buang input salah
+            } catch (Exception e) {
+                System.out.println("[ERROR SISTEM] Terjadi kesalahan: " + e.getMessage());
             }
         }
         scanner.close();
     }
 
-    // Dynamic Binding (Modul 6)
+    // ========== METHOD CARI KAMAR (throw Custom Exception) ==========
+    public static void cariKamar(String kode) throws KamarTidakDitemukanException {
+        boolean ditemukan = false;
+        for (int i = 0; i < daftarKamar.size(); i++) {
+            if (daftarKamar.get(i).getKodeKamar().equalsIgnoreCase(kode)) {
+                daftarKamar.get(i).tampilkanInfo();
+                ditemukan = true;
+                break;
+            }
+        }
+        if (!ditemukan) {
+            throw new KamarTidakDitemukanException("Kamar dengan kode \"" + kode + "\" tidak ditemukan di sistem!");
+        }
+    }
+
+    // ========== KELOLA TAMU (HashMap) ==========
+    public static void kelolaTamu(Scanner scanner) {
+        System.out.println("\n--- Kelola Data Tamu (HashMap) ---");
+        System.out.println("1. Tambah Tamu Baru");
+        System.out.println("2. Cari Tamu via ID");
+        System.out.println("3. Tampilkan Semua Tamu");
+        System.out.print("Pilih: ");
+        int menuTamu = scanner.nextInt();
+        scanner.nextLine();
+
+        if (menuTamu == 1) {
+            System.out.print("Masukkan ID Tamu (sebagai Key): ");
+            String id = scanner.nextLine();
+            System.out.print("Masukkan Nama Lengkap (sebagai Value): ");
+            String nama = scanner.nextLine();
+            dataTamu.put(id, nama);
+            System.out.println("Berhasil menambahkan tamu!");
+        } else if (menuTamu == 2) {
+            System.out.print("Masukkan ID Tamu yang dicari: ");
+            String searchId = scanner.nextLine();
+            if (dataTamu.containsKey(searchId)) {
+                System.out.println("Ditemukan! Nama: " + dataTamu.get(searchId));
+            } else {
+                System.out.println("Tamu dengan ID tersebut tidak terdaftar.");
+            }
+        } else if (menuTamu == 3) {
+            System.out.println("Total Tamu Terdaftar: " + dataTamu.size());
+            for (String keyId : dataTamu.keySet()) {
+                System.out.println("- ID: " + keyId + " | Nama: " + dataTamu.get(keyId));
+            }
+        }
+    }
+
+    // ========== DYNAMIC BINDING ==========
     public static void prosesKamar(Kamar2 kamar) {
         System.out.println("\n--- Proses Dynamic Binding ---");
         kamar.tampilkanInfo();
@@ -61,22 +141,22 @@ public class SmartHotel2 {
     }
 
     public static void simulasiProses(Scanner scanner) {
-        if (jumlahKamar == 0) {
+        if (daftarKamar.isEmpty()) {
             System.out.println("Belum ada kamar.");
             return;
         }
-        System.out.print("Masukkan nomor kamar (1-" + jumlahKamar + "): ");
+        System.out.print("Masukkan nomor kamar (1-" + daftarKamar.size() + "): ");
         int idx = scanner.nextInt() - 1;
         scanner.nextLine();
 
-        if (idx >= 0 && idx < jumlahKamar) {
-            prosesKamar(daftarKamar[idx]);
+        if (idx >= 0 && idx < daftarKamar.size()) {
+            prosesKamar(daftarKamar.get(idx));
         } else {
             System.out.println("Nomor tidak valid.");
         }
     }
 
-    // Interface + instanceof (Modul 7)
+    // ========== INTERFACE + instanceof ==========
     public static void menuInterface(Scanner scanner) {
         System.out.println("\n--- Menu Interface ---");
         System.out.println("1. Lakukan Reservasi");
@@ -85,16 +165,16 @@ public class SmartHotel2 {
         int pilih = scanner.nextInt();
         scanner.nextLine();
 
-        System.out.print("Masukkan nomor kamar (1-" + jumlahKamar + "): ");
+        System.out.print("Masukkan nomor kamar (1-" + daftarKamar.size() + "): ");
         int idx = scanner.nextInt() - 1;
         scanner.nextLine();
 
-        if (idx < 0 || idx >= jumlahKamar) {
+        if (idx < 0 || idx >= daftarKamar.size()) {
             System.out.println("Nomor tidak valid.");
             return;
         }
 
-        Kamar2 k = daftarKamar[idx];
+        Kamar2 k = daftarKamar.get(idx);
 
         if (pilih == 1) {
             if (k instanceof DapatDipesan) {
@@ -116,123 +196,69 @@ public class SmartHotel2 {
         }
     }
 
-    // Method Overloading
-    public static void cariKamar(String kode) {
-        boolean ditemukan = false;
-        for (int i = 0; i < jumlahKamar; i++) {
-            if (daftarKamar[i].getKodeKamar().equalsIgnoreCase(kode)) {
-                daftarKamar[i].tampilkanInfo();
-                ditemukan = true;
-                break;
-            }
-        }
-        if (!ditemukan) System.out.println("Kamar tidak ditemukan.");
-    }
-
-    public static void cariKamar(String tipe, boolean tampilkanSemua) {
-        System.out.println("\n--- Kamar Tipe: " + tipe + " ---");
-        boolean ada = false;
-        for (int i = 0; i < jumlahKamar; i++) {
-            if (daftarKamar[i].getTipe().equalsIgnoreCase(tipe)) {
-                daftarKamar[i].tampilkanInfo();
-                System.out.println();
-                ada = true;
-            }
-        }
-        if (!ada) System.out.println("Tidak ada kamar bertipe " + tipe);
-    }
-
+    // ========== TAMBAH KAMAR ==========
     public static void tambahKamar(Scanner scanner) {
-        if (jumlahKamar >= daftarKamar.length) {
-            System.out.println("Kapasitas penuh!");
-            return;
+        try {
+            System.out.println("\n1. Standard  2. Deluxe  3. Suite");
+            System.out.print("Pilih tipe: ");
+            int tipe = scanner.nextInt();
+            scanner.nextLine();
+
+            System.out.print("Kode Kamar      : ");
+            String kode = scanner.nextLine();
+            System.out.print("Harga per Malam : ");
+            double harga = scanner.nextDouble();
+            System.out.print("Kapasitas       : ");
+            int kapasitas = scanner.nextInt();
+            scanner.nextLine();
+
+            switch (tipe) {
+                case 1 -> {
+                    System.out.print("Fasilitas Dasar : ");
+                    String fas = scanner.nextLine();
+                    daftarKamar.add(new KamarStandar2(kode, harga, kapasitas, fas));
+                }
+                case 2 -> {
+                    System.out.print("Fasilitas Premium : ");
+                    String fas = scanner.nextLine();
+                    System.out.print("Ada Sarapan? (true/false): ");
+                    boolean sarapan = scanner.nextBoolean();
+                    scanner.nextLine();
+                    daftarKamar.add(new KamarDelux2(kode, harga, kapasitas, fas, sarapan));
+                }
+                case 3 -> {
+                    System.out.print("Fasilitas VIP   : ");
+                    String fas = scanner.nextLine();
+                    System.out.print("Ada Butler? (true/false): ");
+                    boolean butler = scanner.nextBoolean();
+                    System.out.print("Luas Kamar (m2) : ");
+                    int luas = scanner.nextInt();
+                    scanner.nextLine();
+                    daftarKamar.add(new Suite(kode, harga, kapasitas, fas, butler, luas));
+                }
+                default -> System.out.println("Tipe tidak valid!");
+            }
+            System.out.println("Kamar berhasil ditambahkan! (Total: " + daftarKamar.size() + ")");
+        } catch (InputMismatchException e) {
+            System.out.println("[ERROR] Input tidak sesuai format!");
+            scanner.nextLine();
+        } catch (Exception e) {
+            System.out.println("[ERROR] " + e.getMessage());
         }
-
-        System.out.println("\n1. Standard  2. Deluxe  3. Suite");
-        System.out.print("Pilih tipe: ");
-        int tipe = scanner.nextInt();
-        scanner.nextLine();
-
-        System.out.print("Kode Kamar      : ");
-        String kode = scanner.nextLine();
-        System.out.print("Harga per Malam : ");
-        double harga = scanner.nextDouble();
-        System.out.print("Kapasitas       : ");
-        int kapasitas = scanner.nextInt();
-        scanner.nextLine();
-
-        switch (tipe) {
-            case 1 -> {
-                System.out.print("Fasilitas Dasar : ");
-                String fas = scanner.nextLine();
-                daftarKamar[jumlahKamar++] = new KamarStandar2(kode, harga, kapasitas, fas);
-            }
-            case 2 -> {
-                System.out.print("Fasilitas Premium : ");
-                String fas = scanner.nextLine();
-                System.out.print("Ada Sarapan? (true/false): ");
-                boolean sarapan = scanner.nextBoolean();
-                scanner.nextLine();
-                daftarKamar[jumlahKamar++] = new KamarDelux2(kode, harga, kapasitas, fas, sarapan);
-            }
-            case 3 -> {
-                System.out.print("Fasilitas VIP   : ");
-                String fas = scanner.nextLine();
-                System.out.print("Ada Butler? (true/false): ");
-                boolean butler = scanner.nextBoolean();
-                System.out.print("Luas Kamar (m2) : ");
-                int luas = scanner.nextInt();
-                scanner.nextLine();
-                daftarKamar[jumlahKamar++] = new Suite(kode, harga, kapasitas, fas, butler, luas);
-            }
-            default -> System.out.println("Tipe tidak valid!");
-        }
-        System.out.println("Kamar berhasil ditambahkan!");
     }
 
+    // ========== TAMPILKAN SEMUA KAMAR ==========
     public static void tampilkanSemuaKamar() {
-        if (jumlahKamar == 0) {
+        if (daftarKamar.isEmpty()) {
             System.out.println("Belum ada kamar.");
             return;
         }
         System.out.println("\n========== DAFTAR SEMUA KAMAR ==========");
-        for (int i = 0; i < jumlahKamar; i++) {
+        for (int i = 0; i < daftarKamar.size(); i++) {
             System.out.println("\n--- Kamar ke-" + (i + 1) + " ---");
-            daftarKamar[i].tampilkanInfo();
-            daftarKamar[i].infoFasilitasKhusus();
+            daftarKamar.get(i).tampilkanInfo();
+            daftarKamar.get(i).infoFasilitasKhusus();
         }
-        System.out.println("\nTotal kamar: " + jumlahKamar);
-    }
-
-    public static void menuPencarian(Scanner scanner) {
-        System.out.println("\n1. Cari Kode  2. Cari Tipe  3. Hitung Biaya");
-        System.out.print("Pilihan: ");
-        int pilih = scanner.nextInt();
-        scanner.nextLine();
-
-        switch (pilih) {
-            case 1 -> {
-                System.out.print("Kode Kamar: ");
-                cariKamar(scanner.nextLine());
-            }
-            case 2 -> {
-                System.out.print("Tipe (Standard/Deluxe/Suite): ");
-                cariKamar(scanner.nextLine(), true);
-            }
-            case 3 -> {
-                System.out.print("Kode Kamar: ");
-                String kode = scanner.nextLine();
-                System.out.print("Jumlah Malam: ");
-                int malam = scanner.nextInt();
-                scanner.nextLine();
-                for (int i = 0; i < jumlahKamar; i++) {
-                    if (daftarKamar[i].getKodeKamar().equalsIgnoreCase(kode)) {
-                        System.out.printf("Total Biaya: Rp %,.0f%n", daftarKamar[i].hitungTotal(malam));
-                        return;
-                    }
-                }
-                System.out.println("Kamar tidak ditemukan.");
-            }
-        }
+        System.out.println("\nTotal kamar: " + daftarKamar.size());
     }
 }

@@ -1,17 +1,14 @@
 package smarthotel2;
 
 public class KamarStandar2 extends Kamar2 implements DapatDipesan {
-
     private String fasilitasDasar;
 
-    public KamarStandar2(String kodeKamar, double hargaPerMalam, int kapasitas, String fasilitasDasar) {
+    public KamarStandar2(String kodeKamar, double hargaPerMalam, int kapasitas, String fasilitasDasar) throws Exception {
         super(kodeKamar, "Standard", hargaPerMalam, kapasitas);
         this.fasilitasDasar = fasilitasDasar;
     }
 
-    public String getFasilitasDasar() {
-        return this.fasilitasDasar;
-    }
+    public String getFasilitasDasar() { return this.fasilitasDasar; }
 
     @Override
     public void tampilkanInfo() {

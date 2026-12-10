@@ -1,13 +1,12 @@
 package smarthotel2;
 
 public class KamarDelux2 extends Kamar2 implements DapatDipesan, DapatDinilai {
-
     private String fasilitasPremium;
     private boolean adaSarapan;
     private int rating = 0;
 
     public KamarDelux2(String kodeKamar, double hargaPerMalam, int kapasitas,
-                       String fasilitasPremium, boolean adaSarapan) {
+                       String fasilitasPremium, boolean adaSarapan) throws Exception {
         super(kodeKamar, "Deluxe", hargaPerMalam, kapasitas);
         this.fasilitasPremium = fasilitasPremium;
         this.adaSarapan = adaSarapan;
