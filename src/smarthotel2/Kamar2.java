@@ -1,6 +1,11 @@
 package smarthotel2;
 
-public abstract class Kamar2 {
+import java.io.Serializable;
+
+public abstract class Kamar2 implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
     private String kodeKamar;
     private String tipe;
     private double hargaPerMalam;
@@ -27,48 +32,44 @@ public abstract class Kamar2 {
         totalKamarDibuat++;
     }
 
-    // Getter
-    public String getKodeKamar() { return this.kodeKamar; }
-    public String getTipe() { return this.tipe; }
-    public double getHargaPerMalam() { return this.hargaPerMalam; }
-    public String getStatus() { return this.status; }
-    public int getKapasitas() { return this.kapasitas; }
-
-    // Setter
-    public void setKodeKamar(String kodeKamar) {
-        if (kodeKamar != null && !kodeKamar.trim().isEmpty()) {
-            this.kodeKamar = kodeKamar;
-        }
+    public String getKodeKamar() {
+        return kodeKamar;
     }
 
-    public void setHargaPerMalam(double hargaPerMalam) {
-        if (hargaPerMalam > 0) {
-            this.hargaPerMalam = hargaPerMalam;
-        }
+    public String getTipe() {
+        return tipe;
+    }
+
+    public double getHargaPerMalam() {
+        return hargaPerMalam;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public int getKapasitas() {
+        return kapasitas;
     }
 
     public void setStatus(String status) {
-        if (status.equalsIgnoreCase("Tersedia") || status.equalsIgnoreCase("Terisi")) {
-            this.status = status;
-        }
+        this.status = status;
     }
 
-    public void setKapasitas(int kapasitas) {
-        if (kapasitas > 0) {
-            this.kapasitas = kapasitas;
-        }
-    }
-
-    public void tampilkanInfo() {
-        System.out.printf("Kode        : %s%n", this.kodeKamar);
-        System.out.printf("Tipe        : %s%n", this.tipe);
-        System.out.printf("Harga/Malam : Rp %,.0f%n", this.hargaPerMalam);
-        System.out.printf("Kapasitas   : %d orang%n", this.kapasitas);
-        System.out.printf("Status      : %s%n", this.status);
+    public void setHargaPerMalam(double hargaPerMalam) {
+        this.hargaPerMalam = hargaPerMalam;
     }
 
     public double hitungTotal(int jumlahMalam) {
-        return this.hargaPerMalam * jumlahMalam;
+        return hargaPerMalam * jumlahMalam;
+    }
+
+    public void tampilkanInfo() {
+        System.out.println("Kode Kamar   : " + kodeKamar);
+        System.out.println("Tipe         : " + tipe);
+        System.out.println("Harga/Malam  : Rp " + hargaPerMalam);
+        System.out.println("Kapasitas    : " + kapasitas + " orang");
+        System.out.println("Status       : " + status);
     }
 
     public abstract void infoFasilitasKhusus();
