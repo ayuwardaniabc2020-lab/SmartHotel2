@@ -2,7 +2,6 @@ package smarthotel2;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;
-
 public class SmartHotel2 {
 
     public static void main(String[] args) {

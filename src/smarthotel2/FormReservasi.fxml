@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox spacing="10" style="-fx-background-color: #F4F6F7;" onKeyPressed="#handleShortcut"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="smarthotel2.FormReservasiController">
+    <padding>
+        <Insets top="15" right="20" bottom="15" left="20"/>
+    </padding>
+
+    <fx:define>
+        <ToggleGroup fx:id="tgBayar"/>
+    </fx:define>
+
+    <Label text="Registrasi Tamu &amp; Reservasi Kamar" style="-fx-font-size: 18px; -fx-font-weight: bold;"/>
+    <Label text="Isi formulir lalu klik Simpan (atau tekan Ctrl+S)." style="-fx-text-fill: #555555;"/>
+
+    <GridPane hgap="12" vgap="5">
+        <columnConstraints>
+            <ColumnConstraints minWidth="110" prefWidth="110"/>
+            <ColumnConstraints hgrow="ALWAYS" minWidth="300" prefWidth="380"/>
+        </columnConstraints>
+
+        <Label text="ID Tamu:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+        <TextField fx:id="tfIdTamu" promptText="Contoh: T004" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+        <Label fx:id="lblErrId" style="-fx-text-fill: red; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+        <Label text="Nama Tamu:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+        <TextField fx:id="tfNama" promptText="Nama lengkap" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label fx:id="lblErrNama" style="-fx-text-fill: red; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+
+        <Label text="Email:" GridPane.columnIndex="0" GridPane.rowIndex="4"/>
+        <TextField fx:id="tfEmail" promptText="nama@unila.ac.id" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+        <Label fx:id="lblErrEmail" style="-fx-text-fill: red; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
+
+        <Label text="Kamar:" GridPane.columnIndex="0" GridPane.rowIndex="6"/>
+        <ComboBox fx:id="cbKamar" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="6"/>
+        <Label fx:id="lblErrKamar" style="-fx-text-fill: red; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="7"/>
+
+        <Label text="Tanggal Check-in:" GridPane.columnIndex="0" GridPane.rowIndex="8"/>
+        <DatePicker fx:id="dpCheckIn" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="8"/>
+        <Label fx:id="lblErrTanggal" style="-fx-text-fill: red; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="9"/>
+
+        <Label text="Jumlah Malam:" GridPane.columnIndex="0" GridPane.rowIndex="10"/>
+        <TextField fx:id="tfMalam" promptText="1 - 30" onKeyPressed="#handleEnterMalam" GridPane.columnIndex="1" GridPane.rowIndex="10"/>
+        <Label fx:id="lblErrMalam" style="-fx-text-fill: red; -fx-font-size: 11px;" GridPane.columnIndex="1" GridPane.rowIndex="11"/>
+
+        <Label text="Pembayaran:" GridPane.columnIndex="0" GridPane.rowIndex="12"/>
+        <HBox spacing="15" GridPane.columnIndex="1" GridPane.rowIndex="12">
+            <RadioButton fx:id="rbTunai" text="Tunai" toggleGroup="$tgBayar" selected="true"/>
+            <RadioButton fx:id="rbTransfer" text="Transfer" toggleGroup="$tgBayar"/>
+            <RadioButton fx:id="rbKartu" text="Kartu" toggleGroup="$tgBayar"/>
+        </HBox>
+
+        <Label text="Layanan:" GridPane.columnIndex="0" GridPane.rowIndex="13"/>
+        <CheckBox fx:id="chkSarapan" text="Tambah paket sarapan (+Rp 50.000 / malam)" GridPane.columnIndex="1" GridPane.rowIndex="13"/>
+
+        <Label text="Catatan:" GridPane.columnIndex="0" GridPane.rowIndex="14" GridPane.valignment="TOP"/>
+        <TextArea fx:id="taCatatan" prefRowCount="2" wrapText="true" promptText="Permintaan khusus (opsional)"
+                  GridPane.columnIndex="1" GridPane.rowIndex="14"/>
+    </GridPane>
+
+    <Label fx:id="lblTotal" text="Total: -" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+    <HBox spacing="10">
+        <Button fx:id="btnSimpan" text="Simpan Reservasi" onAction="#handleTombol"
+                style="-fx-background-color: #27AE60; -fx-text-fill: white;"/>
+        <Button fx:id="btnPromo" text="Kode Promo" onAction="#handlePromo"/>
+        <Button fx:id="btnReset" text="Reset" onAction="#handleTombol"/>
+        <Button fx:id="btnTutup" text="Tutup" onAction="#handleTombol"/>
+    </HBox>
+
+    <Label text="Riwayat reservasi sesi ini (double-click untuk detail):" style="-fx-font-weight: bold;"/>
+    <ListView fx:id="lvRiwayat" prefHeight="90" onMouseClicked="#handleKlikRiwayat"/>
+
+    <Label fx:id="lblStatus" text="Siap." style="-fx-text-fill: #555555;"/>
+</VBox>

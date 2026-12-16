@@ -15,13 +15,15 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.*;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
@@ -150,7 +152,7 @@ public class SmartHotelGUI extends Application {
                 primaryStage.setMinHeight(550);
                 primaryStage.setScene(sceneDashboard);
                 primaryStage.setWidth(950);
-                primaryStage.setHeight(620);
+                primaryStage.setHeight(640);
                 primaryStage.centerOnScreen();
                 rootDash.setCenter(kamarView);
                 muatUlangData();
@@ -222,13 +224,15 @@ public class SmartHotelGUI extends Application {
         Button btnReservasi = new Button("Reservasi");
         Button btnCheckout = new Button("Check-out");
         Button btnSimpan = new Button("Simpan Data");
+        Button btnFormFxml = new Button("Form Registrasi (FXML)");
 
-        Button[] semua = {btnKamar, btnTamu, btnLog, btnTambahKamar, btnTambahTamu, btnReservasi, btnCheckout, btnSimpan};
+        Button[] semua = {btnKamar, btnTamu, btnLog, btnTambahKamar, btnTambahTamu, btnReservasi, btnCheckout, btnSimpan, btnFormFxml};
         for (Button b : semua) {
             b.setMaxWidth(Double.MAX_VALUE);
         }
         btnReservasi.setStyle("-fx-background-color: #27AE60; -fx-text-fill: white;");
         btnCheckout.setStyle("-fx-background-color: #E67E22; -fx-text-fill: white;");
+        btnFormFxml.setStyle("-fx-background-color: #8E44AD; -fx-text-fill: white;");
 
         Label lblMenu = new Label("MENU");
         lblMenu.setStyle("-fx-font-weight: bold;");
@@ -236,9 +240,9 @@ public class SmartHotelGUI extends Application {
         lblAksi.setStyle("-fx-font-weight: bold;");
 
         VBox sidebar = new VBox(8, lblMenu, btnKamar, btnTamu, btnLog, new Separator(),
-                lblAksi, btnTambahKamar, btnTambahTamu, btnReservasi, btnCheckout, btnSimpan);
+                lblAksi, btnTambahKamar, btnTambahTamu, btnReservasi, btnFormFxml, btnCheckout, btnSimpan);
         sidebar.setPadding(new Insets(15));
-        sidebar.setPrefWidth(170);
+        sidebar.setPrefWidth(190);
         sidebar.setStyle("-fx-background-color: #D5DBDB;");
 
         // ===== VIEW 1: KAMAR =====
@@ -312,8 +316,9 @@ public class SmartHotelGUI extends Application {
         btnReservasi.setOnAction(e -> dialogReservasi());
         btnCheckout.setOnAction(e -> prosesCheckout());
         btnSimpan.setOnAction(e -> simpanData());
+        btnFormFxml.setOnAction(e -> bukaFormFxml());
 
-        sceneDashboard = new Scene(rootDash, 950, 620);
+        sceneDashboard = new Scene(rootDash, 950, 640);
     }
 
     // ==================== TABEL ====================
@@ -388,8 +393,13 @@ public class SmartHotelGUI extends Application {
         kolNama.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNama()));
         kolNama.setPrefWidth(300);
 
+        TableColumn<Tamu, String> kolEmail = new TableColumn<>("Email");
+        kolEmail.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEmail()));
+        kolEmail.setPrefWidth(250);
+
         tabelTamu.getColumns().add(kolId);
         tabelTamu.getColumns().add(kolNama);
+        tabelTamu.getColumns().add(kolEmail);
     }
 
     // ==================== DATA & FILTER ====================
@@ -682,6 +692,34 @@ public class SmartHotelGUI extends Application {
             belumDisimpan = true;
             muatUlangData();
             labelStatus.setText("Kamar " + k.getKodeKamar() + " kembali tersedia.");
+        }
+    }
+
+    // ==================== FORM FXML (MODUL 14) ====================
+    private void bukaFormFxml() {
+        try {
+            java.net.URL lokasi = getClass().getResource("FormReservasi.fxml");
+            if (lokasi == null) {
+                throw new IllegalStateException("File FormReservasi.fxml tidak ditemukan di package smarthotel2.");
+            }
+            FXMLLoader loader = new FXMLLoader(lokasi);
+            Parent root = loader.load();
+            FormReservasiController ctrl = loader.getController();
+            ctrl.setData(hotel, () -> {
+                belumDisimpan = true;
+                muatUlangData();
+            });
+
+            Stage stage = new Stage();
+            stage.setTitle("Form Registrasi Tamu & Reservasi");
+            stage.initOwner(primaryStage);
+            stage.initModality(Modality.WINDOW_MODAL);
+            stage.setScene(new Scene(root));
+            stage.setOnCloseRequest(ctrl::handleTutupJendela);
+            stage.show();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            DialogHelper.error("Gagal Membuka Form", "Form FXML tidak dapat dimuat:\n" + ex.getMessage());
         }
     }
 
