@@ -2,6 +2,7 @@ package smarthotel2;
 
 import java.io.*;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.Scanner;
 
@@ -84,6 +85,10 @@ public class Hotel {
         for (Tamu t : dataTamu.values()) {
             System.out.println("- ID: " + t.getIdTamu() + " | Nama: " + t.getNama());
         }
+    }
+
+    public Collection<Tamu> getSemuaTamu() {
+        return dataTamu.values();
     }
 
     public Tamu getTamu(String id) {
