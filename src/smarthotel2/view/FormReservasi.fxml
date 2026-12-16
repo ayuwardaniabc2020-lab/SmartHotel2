@@ -6,7 +6,7 @@
 
 <VBox spacing="10" style="-fx-background-color: #F4F6F7;" onKeyPressed="#handleShortcut"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="smarthotel2.FormReservasiController">
+      fx:controller="smarthotel2.controller.FormReservasiController">
     <padding>
         <Insets top="15" right="20" bottom="15" left="20"/>
     </padding>

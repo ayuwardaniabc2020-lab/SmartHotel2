@@ -1,4 +1,4 @@
-package smarthotel2;
+package smarthotel2.model;
 
 public class KamarStandar2 extends Kamar2 implements DapatDipesan {
     private String fasilitasDasar;
@@ -8,13 +8,13 @@ public class KamarStandar2 extends Kamar2 implements DapatDipesan {
         this.fasilitasDasar = fasilitasDasar;
     }
 
-    public String getFasilitasDasar() { return this.fasilitasDasar; }
+    public String getFasilitasDasar() { return fasilitasDasar; }
 
     @Override
     public void tampilkanInfo() {
         System.out.println("========== KAMAR STANDARD ==========");
         super.tampilkanInfo();
-        System.out.printf("Fasilitas   : %s%n", this.fasilitasDasar);
+        System.out.println("Fasilitas   : " + fasilitasDasar);
         System.out.println("====================================");
     }
 
@@ -27,7 +27,7 @@ public class KamarStandar2 extends Kamar2 implements DapatDipesan {
 
     @Override
     public void infoFasilitasKhusus() {
-        System.out.println("→ Fasilitas Standard: " + this.fasilitasDasar);
+        System.out.println("→ Fasilitas Standard: " + fasilitasDasar);
     }
 
     @Override

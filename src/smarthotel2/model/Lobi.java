@@ -1,9 +1,11 @@
-package smarthotel2;
+package smarthotel2.model;
 
 import java.io.Serializable;
 
+/**
+ * Komponen lobi hotel (Composition dari Hotel).
+ */
 public class Lobi implements Serializable {
-
     private static final long serialVersionUID = 1L;
 
     private String namaLobi;

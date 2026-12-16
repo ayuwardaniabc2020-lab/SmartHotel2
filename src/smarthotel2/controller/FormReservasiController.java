@@ -1,5 +1,9 @@
-package smarthotel2;
+package smarthotel2.controller;
 
+import smarthotel2.view.DialogHelper;
+import smarthotel2.model.Kamar2;
+import smarthotel2.model.Hotel;
+import smarthotel2.model.Tamu;
 import java.io.FileWriter;
 import java.io.PrintWriter;
 import java.time.LocalDate;
@@ -28,35 +32,54 @@ public class FormReservasiController {
     private static final double BIAYA_SARAPAN = 50000;
     private static final String STYLE_ERROR = "-fx-border-color: red;";
 
-    // Nama variabel WAJIB sama persis dengan fx:id di FormReservasi.fxml
-    @FXML private TextField tfIdTamu;
-    @FXML private TextField tfNama;
-    @FXML private TextField tfEmail;
-    @FXML private ComboBox<Kamar2> cbKamar;
-    @FXML private DatePicker dpCheckIn;
-    @FXML private TextField tfMalam;
-    @FXML private ToggleGroup tgBayar;
-    @FXML private RadioButton rbTunai;
-    @FXML private RadioButton rbTransfer;
-    @FXML private RadioButton rbKartu;
-    @FXML private CheckBox chkSarapan;
-    @FXML private TextArea taCatatan;
-    @FXML private Label lblErrId;
-    @FXML private Label lblErrNama;
-    @FXML private Label lblErrEmail;
-    @FXML private Label lblErrKamar;
-    @FXML private Label lblErrTanggal;
-    @FXML private Label lblErrMalam;
-    @FXML private Label lblTotal;
-    @FXML private Label lblStatus;
-    @FXML private ListView<String> lvRiwayat;
+    @FXML
+    private TextField tfIdTamu;
+    @FXML
+    private TextField tfNama;
+    @FXML
+    private TextField tfEmail;
+    @FXML
+    private ComboBox<Kamar2> cbKamar;
+    @FXML
+    private DatePicker dpCheckIn;
+    @FXML
+    private TextField tfMalam;
+    @FXML
+    private ToggleGroup tgBayar;
+    @FXML
+    private RadioButton rbTunai;
+    @FXML
+    private RadioButton rbTransfer;
+    @FXML
+    private RadioButton rbKartu;
+    @FXML
+    private CheckBox chkSarapan;
+    @FXML
+    private TextArea taCatatan;
+    @FXML
+    private Label lblErrId;
+    @FXML
+    private Label lblErrNama;
+    @FXML
+    private Label lblErrEmail;
+    @FXML
+    private Label lblErrKamar;
+    @FXML
+    private Label lblErrTanggal;
+    @FXML
+    private Label lblErrMalam;
+    @FXML
+    private Label lblTotal;
+    @FXML
+    private Label lblStatus;
+    @FXML
+    private ListView<String> lvRiwayat;
 
     private Hotel hotel;
     private Runnable onDataBerubah;
     private double diskonPersen = 0;
     private final ObservableList<String> riwayat = FXCollections.observableArrayList();
 
-    // Dipanggil otomatis oleh FXMLLoader setelah injeksi @FXML selesai
     @FXML
     public void initialize() {
         cbKamar.setPromptText("Pilih kamar tersedia");
@@ -84,19 +107,16 @@ public class FormReservasiController {
 
         lvRiwayat.setItems(riwayat);
 
-        // Total harga dihitung ulang otomatis saat input berubah
         tfMalam.textProperty().addListener((obs, lama, baru) -> hitungTotal());
         cbKamar.valueProperty().addListener((obs, lama, baru) -> hitungTotal());
         chkSarapan.selectedProperty().addListener((obs, lama, baru) -> hitungTotal());
 
-        // Label error yang kosong tidak memakan ruang
         Label[] labelError = {lblErrId, lblErrNama, lblErrEmail, lblErrKamar, lblErrTanggal, lblErrMalam};
         for (Label l : labelError) {
             l.managedProperty().bind(l.textProperty().isNotEmpty());
         }
     }
 
-    // Menerima data dari SmartHotelGUI
     public void setData(Hotel hotel, Runnable onDataBerubah) {
         this.hotel = hotel;
         this.onDataBerubah = onDataBerubah;
@@ -117,8 +137,6 @@ public class FormReservasiController {
     }
 
     // ==================== EVENT HANDLING ====================
-
-    // ActionEvent: satu handler untuk beberapa tombol, dibedakan lewat event.getSource()
     @FXML
     private void handleTombol(ActionEvent event) {
         Node sumber = (Node) event.getSource();
@@ -138,7 +156,6 @@ public class FormReservasiController {
         }
     }
 
-    // KeyEvent: tekan Enter di kolom jumlah malam = simpan
     @FXML
     private void handleEnterMalam(KeyEvent event) {
         if (event.getCode() == KeyCode.ENTER) {
@@ -146,7 +163,6 @@ public class FormReservasiController {
         }
     }
 
-    // KeyEvent: pintasan Ctrl+S dari mana saja di dalam form
     @FXML
     private void handleShortcut(KeyEvent event) {
         if (event.isControlDown() && event.getCode() == KeyCode.S) {
@@ -155,7 +171,6 @@ public class FormReservasiController {
         }
     }
 
-    // MouseEvent: double-click item riwayat untuk melihat detail
     @FXML
     private void handleKlikRiwayat(MouseEvent event) {
         if (event.getClickCount() == 2) {
@@ -166,14 +181,12 @@ public class FormReservasiController {
         }
     }
 
-    // WindowEvent: dipasang dari SmartHotelGUI lewat stage.setOnCloseRequest
     public void handleTutupJendela(WindowEvent event) {
         if (formTerisi() && !DialogHelper.konfirmasi("Tutup Formulir", "Isian belum disimpan dan akan hilang. Tutup jendela?")) {
             event.consume(); // batalkan penutupan jendela
         }
     }
 
-    // TextInputDialog: kode promo
     @FXML
     private void handlePromo() {
         Optional<String> hasil = DialogHelper.inputTeks("Kode Promo", "Gunakan kode promo", "Kode:", "");
@@ -197,7 +210,6 @@ public class FormReservasiController {
         bersihkanError();
         boolean valid = true;
 
-        // 1. ID Tamu: wajib diisi, format Regex, dan unik
         String id = tfIdTamu.getText().trim();
         if (id.isEmpty()) {
             tandaiError(tfIdTamu, lblErrId, "ID tamu wajib diisi.");

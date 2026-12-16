@@ -1,13 +1,21 @@
 package smarthotel2;
 
-import java.io.File;
+import smarthotel2.controller.FormReservasiController;
+import smarthotel2.view.DialogHelper;
+import smarthotel2.model.Suite;
+import smarthotel2.model.KamarStandar2;
+import smarthotel2.model.Kamar2;
+import smarthotel2.model.Hotel;
+import smarthotel2.model.KamarDelux2;
+import smarthotel2.model.Tamu;
+
 import java.io.FileWriter;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.Scanner;
 
 import javafx.application.Application;
 import javafx.beans.property.SimpleStringProperty;
@@ -61,7 +69,12 @@ public class SmartHotelGUI extends Application {
         this.primaryStage = stage;
         this.hotel = new Hotel("Smart Hotel Unila");
         hotel.bukaHotel();
-        hotel.muatDataDariFile();
+
+        try {
+            hotel.muatDataDariFile();
+        } catch (Exception e) {
+            System.out.println("Peringatan muat data: " + e.getMessage());
+        }
 
         if (hotel.getJumlahKamar() == 0) {
             try {
@@ -75,9 +88,13 @@ public class SmartHotelGUI extends Application {
             }
         }
         if (hotel.getSemuaTamu().isEmpty()) {
-            hotel.tambahTamu(new Tamu("T001", "Budi Santoso"));
-            hotel.tambahTamu(new Tamu("T002", "Siti Aminah"));
-            hotel.tambahTamu(new Tamu("T003", "Andi Wijaya"));
+            try {
+                hotel.tambahTamu(new Tamu("T001", "Budi Santoso"));
+                hotel.tambahTamu(new Tamu("T002", "Siti Aminah"));
+                hotel.tambahTamu(new Tamu("T003", "Andi Wijaya"));
+            } catch (Exception e) {
+                System.out.println("Gagal menambah tamu awal: " + e.getMessage());
+            }
         }
 
         buatSceneLogin();
@@ -90,7 +107,6 @@ public class SmartHotelGUI extends Application {
         primaryStage.setResizable(false);
         primaryStage.centerOnScreen();
 
-        // Tanya dulu kalau ada perubahan yang belum disimpan
         primaryStage.setOnCloseRequest(e -> {
             if (belumDisimpan) {
                 Alert a = new Alert(Alert.AlertType.CONFIRMATION);
@@ -102,7 +118,11 @@ public class SmartHotelGUI extends Application {
                 a.getButtonTypes().setAll(simpan, tidak, ButtonType.CANCEL);
                 Optional<ButtonType> hasil = a.showAndWait();
                 if (hasil.isPresent() && hasil.get() == simpan) {
-                    hotel.simpanDataKeFile();
+                    try {
+                        hotel.simpanDataKeFile();
+                    } catch (IOException ex) {
+                        DialogHelper.error("Gagal Simpan", ex.getMessage());
+                    }
                 } else if (!hasil.isPresent() || hasil.get() == ButtonType.CANCEL) {
                     e.consume();
                 }
@@ -141,7 +161,6 @@ public class SmartHotelGUI extends Application {
         pesanError = new Label();
         pesanError.setStyle("-fx-text-fill: red;");
 
-        // ActionEvent
         btnLogin.setOnAction(e -> {
             if (fieldUser.getText().trim().equalsIgnoreCase("admin") && fieldPass.getText().equals("123")) {
                 pesanError.setText("");
@@ -162,14 +181,12 @@ public class SmartHotelGUI extends Application {
             }
         });
 
-        // KeyEvent: Enter di kolom password juga login
         fieldPass.setOnKeyPressed(e -> {
             if (e.getCode() == KeyCode.ENTER) {
                 btnLogin.fire();
             }
         });
 
-        // MouseEvent: hover tombol
         btnLogin.setOnMouseEntered(e -> btnLogin.setStyle("-fx-background-color: #1B4F72; -fx-text-fill: white;"));
         btnLogin.setOnMouseExited(e -> btnLogin.setStyle("-fx-background-color: #2E86AB; -fx-text-fill: white;"));
 
@@ -185,7 +202,6 @@ public class SmartHotelGUI extends Application {
     private void buatSceneDashboard() {
         labelStatus = new Label("Siap.");
 
-        // ===== TOP =====
         Label judulDash = new Label("Dashboard Smart Hotel");
         judulDash.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
         Label lblPetugas = new Label("Petugas: admin");
@@ -215,7 +231,6 @@ public class SmartHotelGUI extends Application {
             }
         });
 
-        // ===== LEFT (sidebar) =====
         Button btnKamar = new Button("Daftar Kamar");
         Button btnTamu = new Button("Data Tamu");
         Button btnLog = new Button("Log Reservasi");
@@ -245,7 +260,6 @@ public class SmartHotelGUI extends Application {
         sidebar.setPrefWidth(190);
         sidebar.setStyle("-fx-background-color: #D5DBDB;");
 
-        // ===== VIEW 1: KAMAR =====
         buatTabelKamar();
 
         fieldCari = new TextField();
@@ -256,7 +270,6 @@ public class SmartHotelGUI extends Application {
         comboFilter.getItems().addAll("Semua", "Tersedia", "Terisi");
         comboFilter.setValue("Semua");
 
-        // KeyEvent: live search
         fieldCari.setOnKeyReleased(e -> terapkanFilter());
         comboFilter.setOnAction(e -> terapkanFilter());
 
@@ -267,7 +280,6 @@ public class SmartHotelGUI extends Application {
         kamarView.setPadding(new Insets(10));
         VBox.setVgrow(tabelKamar, Priority.ALWAYS);
 
-        // ===== VIEW 2: TAMU =====
         buatTabelTamu();
         Label lblTamu = new Label("Data Tamu Terdaftar");
         lblTamu.setStyle("-fx-font-size: 15px; -fx-font-weight: bold;");
@@ -275,7 +287,6 @@ public class SmartHotelGUI extends Application {
         tamuView.setPadding(new Insets(10));
         VBox.setVgrow(tabelTamu, Priority.ALWAYS);
 
-        // ===== VIEW 3: LOG =====
         areaLog = new TextArea();
         areaLog.setEditable(false);
         areaLog.setStyle("-fx-font-family: 'Consolas'; -fx-font-size: 13px;");
@@ -285,19 +296,16 @@ public class SmartHotelGUI extends Application {
         logView.setPadding(new Insets(10));
         VBox.setVgrow(areaLog, Priority.ALWAYS);
 
-        // ===== BOTTOM =====
         HBox statusBar = new HBox(labelStatus);
         statusBar.setPadding(new Insets(8));
         statusBar.setStyle("-fx-background-color: #EAECEE;");
 
-        // ===== BORDERPANE =====
         rootDash = new BorderPane();
         rootDash.setTop(topBar);
         rootDash.setLeft(sidebar);
         rootDash.setCenter(kamarView);
         rootDash.setBottom(statusBar);
 
-        // ===== Event sidebar =====
         btnKamar.setOnAction(e -> {
             rootDash.setCenter(kamarView);
             terapkanFilter();
@@ -369,7 +377,6 @@ public class SmartHotelGUI extends Application {
         tabelKamar.getColumns().add(kolKap);
         tabelKamar.getColumns().add(kolStatus);
 
-        // MouseEvent: double-click baris untuk lihat detail
         tabelKamar.setOnMouseClicked(e -> {
             if (e.getClickCount() == 2) {
                 Kamar2 k = tabelKamar.getSelectionModel().getSelectedItem();
@@ -387,19 +394,14 @@ public class SmartHotelGUI extends Application {
 
         TableColumn<Tamu, String> kolId = new TableColumn<>("ID Tamu");
         kolId.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getIdTamu()));
-        kolId.setPrefWidth(140);
+        kolId.setPrefWidth(160);
 
         TableColumn<Tamu, String> kolNama = new TableColumn<>("Nama");
         kolNama.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getNama()));
-        kolNama.setPrefWidth(300);
-
-        TableColumn<Tamu, String> kolEmail = new TableColumn<>("Email");
-        kolEmail.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEmail()));
-        kolEmail.setPrefWidth(250);
+        kolNama.setPrefWidth(350);
 
         tabelTamu.getColumns().add(kolId);
         tabelTamu.getColumns().add(kolNama);
-        tabelTamu.getColumns().add(kolEmail);
     }
 
     // ==================== DATA & FILTER ====================
@@ -478,11 +480,6 @@ public class SmartHotelGUI extends Application {
                 ev.consume();
                 return;
             }
-            if (kodeSudahAda(kode)) {
-                lblError.setText("Kode " + kode + " sudah dipakai kamar lain.");
-                ev.consume();
-                return;
-            }
             double harga;
             int kap;
             try {
@@ -521,15 +518,6 @@ public class SmartHotelGUI extends Application {
         dialog.showAndWait();
     }
 
-    private boolean kodeSudahAda(String kode) {
-        for (int i = 0; i < hotel.getJumlahKamar(); i++) {
-            if (hotel.getKamarInt(i).getKodeKamar().equalsIgnoreCase(kode)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     // ==================== DIALOG: TAMBAH TAMU ====================
     private void dialogTambahTamu() {
         Dialog<ButtonType> dialog = new Dialog<>();
@@ -564,12 +552,13 @@ public class SmartHotelGUI extends Application {
                 ev.consume();
                 return;
             }
-            if (hotel.getTamu(id) != null) {
-                lblError.setText("ID " + id + " sudah terdaftar.");
+            try {
+                hotel.tambahTamu(new Tamu(id, nama));
+            } catch (Exception ex) {
+                lblError.setText(ex.getMessage());
                 ev.consume();
                 return;
             }
-            hotel.tambahTamu(new Tamu(id, nama));
             belumDisimpan = true;
             muatUlangData();
             labelStatus.setText("Tamu " + nama + " berhasil ditambahkan.");
@@ -695,12 +684,12 @@ public class SmartHotelGUI extends Application {
         }
     }
 
-    // ==================== FORM FXML (MODUL 14) ====================
+    // ==================== FORM FXML ====================
     private void bukaFormFxml() {
         try {
-            java.net.URL lokasi = getClass().getResource("FormReservasi.fxml");
+            java.net.URL lokasi = getClass().getResource("/smarthotel2/view/FormReservasi.fxml");
             if (lokasi == null) {
-                throw new IllegalStateException("File FormReservasi.fxml tidak ditemukan di package smarthotel2.");
+                throw new IllegalStateException("File FormReservasi.fxml tidak ditemukan di package smarthotel2.view.");
             }
             FXMLLoader loader = new FXMLLoader(lokasi);
             Parent root = loader.load();
@@ -725,14 +714,18 @@ public class SmartHotelGUI extends Application {
 
     // ==================== SIMPAN & LOG ====================
     private void simpanData() {
-        hotel.simpanDataKeFile();
-        belumDisimpan = false;
-        labelStatus.setText("Data disimpan ke data_hotel.dat");
-        Alert a = new Alert(Alert.AlertType.INFORMATION);
-        a.setTitle("Simpan Data");
-        a.setHeaderText(null);
-        a.setContentText("Perintah simpan dijalankan (Serialization).\nCek tab Output kalau ada pesan SYSTEM ERROR.");
-        a.showAndWait();
+        try {
+            hotel.simpanDataKeFile();
+            belumDisimpan = false;
+            labelStatus.setText("Data disimpan ke data_hotel.dat");
+            Alert a = new Alert(Alert.AlertType.INFORMATION);
+            a.setTitle("Simpan Data");
+            a.setHeaderText(null);
+            a.setContentText("Data hotel berhasil disimpan (Serialization).");
+            a.showAndWait();
+        } catch (IOException e) {
+            DialogHelper.error("Gagal Menyimpan", e.getMessage());
+        }
     }
 
     private void tulisLog(String baris) {
@@ -744,20 +737,7 @@ public class SmartHotelGUI extends Application {
     }
 
     private void bacaLog() {
-        File f = new File(FILE_LOG);
-        if (!f.exists()) {
-            areaLog.setText("Belum ada log reservasi.");
-            return;
-        }
-        try (Scanner sc = new Scanner(f)) {
-            StringBuilder sb = new StringBuilder();
-            while (sc.hasNextLine()) {
-                sb.append(sc.nextLine()).append("\n");
-            }
-            areaLog.setText(sb.toString());
-        } catch (Exception e) {
-            areaLog.setText("Gagal membaca log.");
-        }
+        areaLog.setText(hotel.bacaLogSebagaiTeks());
     }
 
     // ==================== BANTU ====================

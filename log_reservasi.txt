@@ -1,3 +1,4 @@
 2026-12-16 11:50 | RESERVASI | DLX-202 | Siti Aminah | 1 malam | Total Rp 775.000
 2026-12-16 11:51 | CHECK-OUT | DLX-202
 2026-12-16 13:20 | RESERVASI | STD-102 | Rina Putri | 1 malam | Total Rp 337.500 | Bayar Transfer | Check-in 2026-12-16
+2026-12-16 17:25 | RESERVASI | STD-101 | Rina Putr | 2 malam | Total Rp 630.000 | Bayar Tunai | Check-in 2026-12-16

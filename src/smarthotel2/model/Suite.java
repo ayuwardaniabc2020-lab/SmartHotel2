@@ -1,4 +1,4 @@
-package smarthotel2;
+package smarthotel2.model;
 
 public class Suite extends Kamar2 implements DapatDipesan, DapatDinilai {
     private String fasilitasVIP;

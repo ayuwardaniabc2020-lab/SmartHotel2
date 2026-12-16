@@ -1,4 +1,4 @@
-package smarthotel2;
+package smarthotel2.view;
 
 import java.util.Optional;
 

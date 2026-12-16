@@ -1,4 +1,4 @@
-package smarthotel2;
+package smarthotel2.model;
 
 public class KamarDelux2 extends Kamar2 implements DapatDipesan, DapatDinilai {
     private String fasilitasPremium;
@@ -16,23 +16,22 @@ public class KamarDelux2 extends Kamar2 implements DapatDipesan, DapatDinilai {
     public void tampilkanInfo() {
         System.out.println("========== KAMAR DELUXE ==========");
         super.tampilkanInfo();
-        System.out.printf("Fasilitas   : %s%n", this.fasilitasPremium);
-        System.out.printf("Sarapan     : %s%n", this.adaSarapan ? "Ya" : "Tidak");
-        if (rating > 0) System.out.printf("Rating      : %d/5%n", this.rating);
+        System.out.println("Fasilitas   : " + fasilitasPremium);
+        System.out.println("Sarapan     : " + (adaSarapan ? "Ya" : "Tidak"));
+        if (rating > 0) System.out.println("Rating      : " + rating + "/5");
         System.out.println("==================================");
     }
 
     @Override
     public double hitungTotal(int jumlahMalam) {
         double total = super.hitungTotal(jumlahMalam);
-        if (this.adaSarapan) total += 75000 * jumlahMalam;
+        if (adaSarapan) total += 75000 * jumlahMalam;
         return total;
     }
 
     @Override
     public void infoFasilitasKhusus() {
-        System.out.println("→ Fasilitas Deluxe: " + this.fasilitasPremium +
-                (adaSarapan ? " + Sarapan" : ""));
+        System.out.println("→ Fasilitas Deluxe: " + fasilitasPremium + (adaSarapan ? " + Sarapan" : ""));
     }
 
     @Override

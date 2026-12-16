@@ -1,7 +1,17 @@
 package smarthotel2;
 
+import smarthotel2.model.Suite;
+import smarthotel2.model.Kamar2;
+import smarthotel2.model.KamarStandar2;
+import smarthotel2.model.Hotel;
+import smarthotel2.model.TransaksiReservasi;
+import smarthotel2.model.KamarTidakDitemukanException;
+import smarthotel2.model.Tamu;
+import smarthotel2.model.KamarDelux2;
+
 import java.util.InputMismatchException;
 import java.util.Scanner;
+
 public class SmartHotel2 {
 
     public static void main(String[] args) {
@@ -11,7 +21,11 @@ public class SmartHotel2 {
         Hotel hotel = new Hotel("Smart Hotel Unila");
         hotel.bukaHotel();
 
-        hotel.muatDataDariFile();
+        try {
+            hotel.muatDataDariFile();
+        } catch (Exception e) {
+            System.out.println("Peringatan muat data: " + e.getMessage());
+        }
 
         if (hotel.getJumlahKamar() == 0) {
             try {
@@ -23,9 +37,13 @@ public class SmartHotel2 {
             } catch (Exception e) {
                 System.out.println("Gagal membuat data awal: " + e.getMessage());
             }
-            hotel.tambahTamu(new Tamu("T001", "Budi Santoso"));
-            hotel.tambahTamu(new Tamu("T002", "Siti Aminah"));
-            hotel.tambahTamu(new Tamu("T003", "Andi Wijaya"));
+            try {
+                hotel.tambahTamu(new Tamu("T001", "Budi Santoso"));
+                hotel.tambahTamu(new Tamu("T002", "Siti Aminah"));
+                hotel.tambahTamu(new Tamu("T003", "Andi Wijaya"));
+            } catch (Exception e) {
+                System.out.println("Gagal menambah tamu awal: " + e.getMessage());
+            }
         }
 
         System.out.println("\n==========================================");
@@ -48,10 +66,8 @@ public class SmartHotel2 {
                 scanner.nextLine();
 
                 switch (pilihan) {
-                    case 1 ->
-                        tambahKamar(scanner, hotel);
-                    case 2 ->
-                        hotel.lihatSemuaKamar();
+                    case 1 -> tambahKamar(scanner, hotel);
+                    case 2 -> hotel.lihatSemuaKamar();
                     case 3 -> {
                         System.out.print("Masukkan Kode Kamar: ");
                         String kode = scanner.nextLine();
@@ -61,8 +77,7 @@ public class SmartHotel2 {
                             System.out.println("Peringatan: " + e.getMessage());
                         }
                     }
-                    case 4 ->
-                        kelolaTamu(scanner, hotel);
+                    case 4 -> kelolaTamu(scanner, hotel);
                     case 5 -> {
                         System.out.println("\n--- Sistem Reservasi ---");
                         System.out.print("Masukkan ID Tamu: ");
@@ -87,16 +102,18 @@ public class SmartHotel2 {
                             }
                         }
                     }
-                    case 6 ->
-                        hotel.bacaLogReservasi();
+                    case 6 -> hotel.bacaLogReservasi();
                     case 7 -> {
                         System.out.println("Menyimpan data...");
-                        hotel.simpanDataKeFile();
+                        try {
+                            hotel.simpanDataKeFile();
+                        } catch (Exception e) {
+                            System.out.println("Gagal menyimpan: " + e.getMessage());
+                        }
                         System.out.println("Terima kasih telah menggunakan Smart Hotel!");
                         isRunning = false;
                     }
-                    default ->
-                        System.out.println("Pilihan tidak valid!");
+                    default -> System.out.println("Pilihan tidak valid!");
                 }
 
             } catch (InputMismatchException e) {
@@ -147,8 +164,7 @@ public class SmartHotel2 {
                     scanner.nextLine();
                     hotel.tambahKamar(new Suite(kode, harga, kapasitas, fas, butler, luas));
                 }
-                default ->
-                    System.out.println("Tipe tidak valid!");
+                default -> System.out.println("Tipe tidak valid!");
             }
         } catch (InputMismatchException e) {
             System.out.println("[ERROR] Input tidak sesuai format!");
@@ -172,7 +188,11 @@ public class SmartHotel2 {
             String id = scanner.nextLine();
             System.out.print("Masukkan Nama  : ");
             String nama = scanner.nextLine();
-            hotel.tambahTamu(new Tamu(id, nama));
+            try {
+                hotel.tambahTamu(new Tamu(id, nama));
+            } catch (Exception e) {
+                System.out.println("[ERROR] " + e.getMessage());
+            }
         } else if (menu == 2) {
             System.out.print("Masukkan ID yang dicari: ");
             hotel.cariTamu(scanner.nextLine());
